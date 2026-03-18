@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forces Revision &mdash; Year 5/6 Science</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #e8f4fd;
+    --navy: #1a3a5c;
+    --navy-light: #234872;
+    --teal: #0d9488;
+    --teal-light: #14b8a6;
+    --teal-pale: #ccfbf1;
+    --amber: #f59e0b;
+    --amber-pale: #fef3c7;
+    --coral: #ef4444;
+    --coral-pale: #fee2e2;
+    --green: #22c55e;
+    --green-pale: #dcfce7;
+    --purple: #8b5cf6;
+    --purple-pale: #ede9fe;
+    --slate: #64748b;
+    --slate-light: #94a3b8;
+    --white: #ffffff;
+    --surface: #f8fafc;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 4px 24px rgba(26,58,92,0.10);
+    --shadow-lg: 0 8px 40px rgba(26,58,92,0.16);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: var(--sky);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Decorative background blobs */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -120px; right: -120px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(13,148,136,0.13) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -100px; left: -100px;
+    width: 380px; height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,158,11,0.11) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .page-wrap {
+    position: relative; z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    animation: fadeDown 0.5s ease both;
+  }
+  .site-header .badge {
+    display: inline-block;
+    background: var(--navy);
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 100px;
+    margin-bottom: 14px;
+  }
+  .site-header h1 {
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 900;
+    color: var(--navy);
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .site-header h1 span {
+    color: var(--teal);
+    position: relative;
+  }
+  .site-header h1 span::after {
+    content: '';
+    position: absolute;
+    bottom: 2px; left: 0; right: 0;
+    height: 4px;
+    background: var(--amber);
+    border-radius: 2px;
+    opacity: 0.7;
+  }
+  .site-header p {
+    font-size: 16px;
+    color: var(--text-muted);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ── PROGRESS OVERVIEW ── */
+  .progress-overview {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    box-shadow: var(--shadow);
+    animation: fadeUp 0.5s 0.1s ease both;
+  }
+  .progress-overview .po-label {
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .po-track {
+    flex: 1;
+    height: 10px;
+    background: var(--surface);
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .po-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light));
+    border-radius: 5px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+  .po-count {
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+
+  /* ── SCREEN MANAGEMENT ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── HOME: TOPIC GRID ── */
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    animation: fadeUp 0.5s 0.15s ease both;
+  }
+
+  .topic-card {
+    background: var(--white);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem 1.25rem 1.25rem;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .topic-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--card-accent, var(--teal));
+  }
+  .topic-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--card-accent, var(--teal));
+  }
+  .topic-card.done {
+    border-color: var(--green);
+  }
+  .topic-card.done::before { background: var(--green); }
+
+  .topic-icon {
+    width: 54px; height: 54px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    margin-bottom: 14px;
+    background: var(--icon-bg, var(--teal-pale));
+  }
+  .topic-card h3 {
+    font-family: 'Nunito', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 5px;
+    line-height: 1.3;
+  }
+  .topic-card p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .done-badge {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    margin-top: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green);
+  }
+  .done-badge::before {
+    content: '✓';
+    width: 18px; height: 18px;
+    background: var(--green);
+    color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .topic-card.done .done-badge { display: flex; }
+
+  /* ── QUIZ SCREEN ── */
+  .quiz-wrap { animation: fadeUp 0.35s ease both; }
+
+  .quiz-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .back-btn {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 100px;
+    padding: 7px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  .back-btn:hover { background: var(--sky); border-color: var(--navy); }
+
+  .qbar-wrap { flex: 1; }
+  .qbar-info {
+    display: flex; justify-content: space-between;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .qbar-track {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .qbar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light));
+    border-radius: 4px;
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  }
+
+  .question-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem 1.75rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1rem;
+  }
+  .q-topic-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 4px 12px;
+    margin-bottom: 1.1rem;
+  }
+  .question-text {
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(17px, 3vw, 20px);
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.4;
+    margin-bottom: 1.5rem;
+  }
+
+  .options { display: grid; gap: 10px; }
+  .opt-btn {
+    width: 100%;
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 13px 16px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.17s ease;
+    line-height: 1.45;
+  }
+  .opt-btn .opt-letter {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: var(--border);
+    color: var(--slate);
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.17s, color 0.17s;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: var(--sky);
+    border-color: var(--teal);
+    transform: translateX(3px);
+  }
+  .opt-btn:hover:not(:disabled) .opt-letter {
+    background: var(--teal);
+    color: #fff;
+  }
+  .opt-btn.correct {
+    background: var(--green-pale);
+    border-color: var(--green);
+    color: #166534;
+  }
+  .opt-btn.correct .opt-letter {
+    background: var(--green);
+    color: #fff;
+  }
+  .opt-btn.wrong {
+    background: var(--coral-pale);
+    border-color: var(--coral);
+    color: #991b1b;
+  }
+  .opt-btn.wrong .opt-letter {
+    background: var(--coral);
+    color: #fff;
+  }
+  .opt-btn.reveal {
+    background: var(--teal-pale);
+    border-color: var(--teal);
+    color: #0f766e;
+  }
+  .opt-btn.reveal .opt-letter {
+    background: var(--teal);
+    color: #fff;
+  }
+  .opt-btn:disabled { cursor: default; transform: none; }
+
+  .feedback-box {
+    display: none;
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    margin-top: 1rem;
+    font-size: 15px;
+    line-height: 1.65;
+    border-left: 4px solid;
+    animation: feedIn 0.3s ease both;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct {
+    background: var(--green-pale);
+    border-color: var(--green);
+    color: #166534;
+  }
+  .feedback-box.wrong {
+    background: var(--amber-pale);
+    border-color: var(--amber);
+    color: #92400e;
+  }
+  .feedback-box strong {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    display: block;
+    margin-bottom: 4px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .next-btn {
+    display: none;
+    width: 100%;
+    margin-top: 1rem;
+    padding: 14px 20px;
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.15s;
+    letter-spacing: 0.01em;
+  }
+  .next-btn.show { display: block; }
+  .next-btn:hover { background: var(--navy-light); transform: translateY(-2px); }
+  .next-btn:active { transform: translateY(0); }
+
+  /* ── RESULT SCREEN ── */
+  .result-wrap { animation: fadeUp 0.4s ease both; }
+
+  .result-hero {
+    background: var(--navy);
+    border-radius: var(--radius);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    color: #fff;
+    margin-bottom: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+  .result-hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    pointer-events: none;
+  }
+  .result-stars {
+    font-size: 32px;
+    margin-bottom: 10px;
+    animation: popIn 0.5s 0.1s ease both;
+  }
+  .result-msg {
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 6px;
+  }
+  .result-pct {
+    font-family: 'Nunito', sans-serif;
+    font-size: 72px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 6px;
+    animation: popIn 0.5s 0.2s ease both;
+  }
+  .result-label {
+    font-size: 15px;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 0;
+  }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+  .stat-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .stat-card .sv {
+    font-family: 'Nunito', sans-serif;
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-card .sl {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .sv.green { color: var(--green); }
+  .sv.coral { color: var(--coral); }
+
+  .result-detail {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.65;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+
+  .result-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .action-btn {
+    flex: 1;
+    padding: 13px 16px;
+    border-radius: var(--radius-sm);
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    border: 2px solid;
+    transition: all 0.18s;
+  }
+  .action-btn.primary {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #fff;
+  }
+  .action-btn.primary:hover { background: var(--teal-light); border-color: var(--teal-light); }
+  .action-btn.secondary {
+    background: var(--white);
+    border-color: var(--border);
+    color: var(--navy);
+  }
+  .action-btn.secondary:hover { background: var(--sky); border-color: var(--navy); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes feedIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 480px) {
+    .question-card { padding: 1.25rem 1rem; }
+    .result-pct { font-size: 56px; }
+    .result-actions { flex-direction: column; }
+    .progress-overview { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .po-track { width: 100%; }
+    .po-count { align-self: flex-end; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="badge">Year 5 &amp; 6 &middot; Science</div>
+    <h1>Forces<br><span>Revision</span></h1>
+    <p>Work through each topic to test what you know. Read the feedback carefully &mdash; it will help you learn!</p>
+  </header>
+
+  <!-- OVERALL PROGRESS -->
+  <div class="progress-overview">
+    <div class="po-label">Overall progress</div>
+    <div class="po-track"><div class="po-fill" id="overallFill"></div></div>
+    <div class="po-count" id="overallCount">0 / 5 topics</div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div id="homeScreen" class="screen active">
+    <div class="topic-grid" id="topicGrid"></div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen" class="screen">
+    <div class="quiz-wrap">
+      <div class="quiz-topbar">
+        <button class="back-btn" onclick="goHome()">&#8592; Topics</button>
+        <div class="qbar-wrap">
+          <div class="qbar-info">
+            <span id="topicNameBar"></span>
+            <span id="qCountBar"></span>
+          </div>
+          <div class="qbar-track"><div class="qbar-fill" id="qbarFill"></div></div>
+        </div>
+      </div>
+      <div id="questionArea"></div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="resultScreen" class="screen">
+    <div class="result-wrap">
+      <div class="result-hero">
+        <div class="result-stars" id="resultStars"></div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-pct" id="resultPct"></div>
+        <div class="result-label" id="resultFraction"></div>
+      </div>
+      <div class="result-stats">
+        <div class="stat-card">
+          <div class="sv green" id="correctVal"></div>
+          <div class="sl">correct</div>
+        </div>
+        <div class="stat-card">
+          <div class="sv coral" id="wrongVal"></div>
+          <div class="sl">to review</div>
+        </div>
+      </div>
+      <div class="result-detail" id="resultDetail"></div>
+      <div class="result-actions">
+        <button class="action-btn primary" onclick="retryTopic()">Try again</button>
+        <button class="action-btn secondary" onclick="goHome()">All topics</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const TOPICS = [
+  {
+    name: "What is a force?",
+    icon: "🌍",
+    iconBg: "#e0f2fe",
+    accent: "#0284c7",
+    desc: "Pushes, pulls & measuring forces",
+    questions: [
+      { q: "What is a force?", opts: ["A type of energy", "A push or a pull", "A measurement of heat", "A type of material"], ans: 1, fb: "A force is a push or a pull. Forces can change the shape, speed or direction of an object." },
+      { q: "Which unit do we use to measure forces?", opts: ["Kilograms (kg)", "Metres (m)", "Newtons (N)", "Joules (J)"], ans: 2, fb: "Forces are measured in Newtons (N), named after the scientist Isaac Newton." },
+      { q: "What happens when two forces acting on an object are balanced?", opts: ["The object speeds up", "The object slows down", "The object stays still or moves at a steady speed", "The object changes direction"], ans: 2, fb: "When forces are balanced, there is no overall resultant force. The object doesn't change its movement." },
+      { q: "What tool do scientists use to measure force?", opts: ["A ruler", "A thermometer", "A Newton meter (force meter)", "A measuring jug"], ans: 2, fb: "A Newton meter (also called a force meter or spring balance) is used to measure the size of a force." },
+      { q: "A book is sitting still on a table. Which statement is TRUE?", opts: ["There are no forces acting on the book", "Only gravity acts on the book", "Gravity pulls the book down and the table pushes it up — the forces are balanced", "The table pushes the book upwards with more force than gravity"], ans: 2, fb: "Gravity pulls the book down and the table provides an upward reaction force. These two forces are equal and balanced, so the book stays still." }
+    ]
+  },
+  {
+    name: "Friction & resistance",
+    icon: "💨",
+    iconBg: "#fef9c3",
+    accent: "#ca8a04",
+    desc: "Air resistance, water resistance & friction",
+    questions: [
+      { q: "What is friction?", opts: ["A force that speeds things up", "A force that acts between two surfaces moving against each other", "A force that only acts in water", "A type of gravity"], ans: 1, fb: "Friction is a force that acts when two surfaces rub against each other. It usually slows objects down and can cause heat." },
+      { q: "A parachutist falls through the air. Which force slows them down?", opts: ["Friction", "Water resistance", "Air resistance", "Gravity"], ans: 2, fb: "Air resistance (also called drag) acts against objects moving through air. The large parachute creates a lot of air resistance to slow the fall." },
+      { q: "Which shape would move through water most easily?", opts: ["A flat square", "A sphere", "A streamlined (teardrop) shape", "A cube"], ans: 2, fb: "A streamlined shape is designed to reduce water resistance. Fish, submarines and fast boats all have streamlined shapes." },
+      { q: "A cyclist wants to go faster. Which of these would help reduce air resistance?", opts: ["Sit upright and open their arms wide", "Wear loose baggy clothing", "Crouch down low and wear tight clothing", "Ride a heavier bike"], ans: 2, fb: "Crouching low and wearing tight clothing reduces the surface area hitting the air, which reduces air resistance (drag)." },
+      { q: "When can friction be useful?", opts: ["When you want a ball to keep rolling forever", "When car brakes stop a car", "When a skier wants to go as fast as possible", "When a hockey puck slides across ice"], ans: 1, fb: "Friction in brakes is very useful — it slows cars down and helps keep us safe. Without friction, brakes wouldn't work at all." }
+    ]
+  },
+  {
+    name: "Gravity",
+    icon: "🍎",
+    iconBg: "#fee2e2",
+    accent: "#dc2626",
+    desc: "Weight, mass & how gravity works",
+    questions: [
+      { q: "What does gravity do?", opts: ["Pushes objects away from each other", "Pulls objects towards each other", "Only affects large planets", "Only works on Earth"], ans: 1, fb: "Gravity is a force of attraction between objects. Every object with mass has gravity, but it is only really noticeable with very massive objects like planets." },
+      { q: "What is the difference between mass and weight?", opts: ["They are exactly the same thing", "Mass is the amount of matter in an object; weight is the force of gravity pulling on it", "Weight is the amount of matter; mass is the force of gravity", "Mass is measured in Newtons; weight is measured in kilograms"], ans: 1, fb: "Mass (measured in kg) is the amount of matter in an object — it doesn't change wherever you are. Weight (measured in Newtons) is the gravitational force acting on that mass." },
+      { q: "A feather and a hammer are dropped on the Moon (which has no air). What happens?", opts: ["The hammer lands first", "The feather lands first", "They land at exactly the same time", "Neither one falls"], ans: 2, fb: "Without air resistance, gravity accelerates all objects at the same rate regardless of mass. This was famously demonstrated on the Moon by astronaut David Scott in 1971." },
+      { q: "On the Moon, gravity is about six times weaker than on Earth. If you weigh 600 N on Earth, what would you weigh on the Moon?", opts: ["600 N", "100 N", "3,600 N", "60 N"], ans: 1, fb: "600 N divided by 6 = 100 N. Your mass would stay the same, but your weight would be much less because the Moon's gravity is weaker." },
+      { q: "Which scientist is famous for developing our understanding of gravity?", opts: ["Albert Einstein", "Galileo Galilei", "Isaac Newton", "Charles Darwin"], ans: 2, fb: "Isaac Newton (1643–1727) developed his law of universal gravitation. He described gravity as a force acting between all objects with mass." }
+    ]
+  },
+  {
+    name: "Levers & pulleys",
+    icon: "⚖️",
+    iconBg: "#ede9fe",
+    accent: "#7c3aed",
+    desc: "How these simple machines help us",
+    questions: [
+      { q: "What is a lever?", opts: ["A type of gear", "A rigid bar that pivots around a fixed point called a fulcrum", "A wheel with a rope around it", "A type of slope"], ans: 1, fb: "A lever is a rigid bar that rotates around a fixed point called the fulcrum (or pivot). Levers help us lift heavy objects with less effort." },
+      { q: "If you move the fulcrum CLOSER to the load on a lever, what happens to the effort needed?", opts: ["You need more effort", "You need less effort", "The effort stays the same", "The lever stops working"], ans: 1, fb: "Moving the fulcrum closer to the load means the effort arm is longer. A longer effort arm means less force is needed — this is the mechanical advantage of a lever." },
+      { q: "Which of these is an everyday example of a lever?", opts: ["A bicycle wheel", "A seesaw", "A zip", "A drain pipe"], ans: 1, fb: "A seesaw is a classic lever. The middle pivot is the fulcrum. Scissors, wheelbarrows and bottle openers are also levers." },
+      { q: "How does a single fixed pulley help us?", opts: ["It reduces the amount of force needed", "It changes the direction of the force so we can pull down instead of up", "It doubles the speed of the load", "It removes the effect of gravity"], ans: 1, fb: "A single fixed pulley changes the direction of force — instead of lifting upwards, you can pull downwards. It doesn't reduce the force needed though." },
+      { q: "A system of two pulleys is used to lift a heavy box. How does this help?", opts: ["It makes the box lighter", "It reduces the force needed to lift the box, but you have to pull the rope a greater distance", "It increases the force AND reduces the distance", "It has no advantage over just lifting the box"], ans: 1, fb: "Using more pulleys reduces the effort force needed, but the trade-off is that you have to pull the rope over a greater distance. No free lunch with simple machines!" }
+    ]
+  },
+  {
+    name: "Gears",
+    icon: "⚙️",
+    iconBg: "#d1fae5",
+    accent: "#059669",
+    desc: "How gears change speed & force",
+    questions: [
+      { q: "What are gears?", opts: ["Types of lever", "Toothed wheels that mesh together to transfer motion", "Types of pulley", "Smooth wheels used in machines"], ans: 1, fb: "Gears are toothed (or cogged) wheels that mesh together. When one gear turns, it drives the next one. They change the speed and force of a movement." },
+      { q: "A small gear drives a large gear. What happens to the speed?", opts: ["The large gear turns faster than the small gear", "The large gear turns at the same speed", "The large gear turns more slowly than the small gear", "Both gears stop moving"], ans: 2, fb: "When a small gear drives a large gear, the large gear turns more slowly but with greater force. This is useful in low gear on a bicycle when going uphill." },
+      { q: "A large gear drives a small gear. What happens to the speed of the small gear?", opts: ["The small gear turns more slowly", "The small gear turns faster", "The small gear turns at the same speed", "The small gear turns backwards"], ans: 1, fb: "When a large gear drives a small gear, the small gear spins faster but with less force. Like a high gear on a bike — good for going fast on flat ground." },
+      { q: "When two gears are meshed together, which direction does the second gear turn?", opts: ["The same direction as the first gear", "The opposite direction to the first gear", "It does not turn", "It turns at 90 degrees"], ans: 1, fb: "Meshed gears always turn in opposite directions. If you need both gears to turn the same way, you add a third 'idler' gear in between." },
+      { q: "Which of these uses gears?", opts: ["A trampoline", "A bicycle", "A parachute", "A seesaw"], ans: 1, fb: "Bicycles use gears! The chain connects the pedal gear to the rear wheel gear. Changing gear changes the ratio so you can go faster or make pedalling easier uphill." }
+    ]
+  }
+];
+
+const LETTERS = ['A','B','C','D'];
+let currentTopic = 0, currentQ = 0, score = 0, answered = false;
+const completed = new Set();
+
+function buildTopicGrid() {
+  const grid = document.getElementById('topicGrid');
+  grid.innerHTML = '';
+  TOPICS.forEach((t, i) => {
+    const done = completed.has(i);
+    const card = document.createElement('div');
+    card.className = 'topic-card' + (done ? ' done' : '');
+    card.style.setProperty('--card-accent', t.accent);
+    card.style.setProperty('--icon-bg', t.iconBg);
+    card.innerHTML = `
+      <div class="topic-icon">${t.icon}</div>
+      <h3>${t.name}</h3>
+      <p>${t.desc}</p>
+      <div class="done-badge">Completed!</div>
+    `;
+    card.onclick = () => startTopic(i);
+    grid.appendChild(card);
+  });
+}
+
+function updateOverall() {
+  const n = completed.size;
+  document.getElementById('overallFill').style.width = (n / TOPICS.length * 100) + '%';
+  document.getElementById('overallCount').textContent = n + ' / ' + TOPICS.length + ' topic' + (n !== 1 ? 's' : '');
+}
+
+function startTopic(idx) {
+  currentTopic = idx; currentQ = 0; score = 0; answered = false;
+  show('quizScreen');
+  renderQuestion();
+}
+
+function goHome() {
+  buildTopicGrid();
+  updateOverall();
+  show('homeScreen');
+}
+
+function retryTopic() {
+  show('quizScreen');
+  currentQ = 0; score = 0; answered = false;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const t = TOPICS[currentTopic];
+  const q = t.questions[currentQ];
+  const total = t.questions.length;
+  answered = false;
+
+  document.getElementById('topicNameBar').textContent = t.name;
+  document.getElementById('qCountBar').textContent = 'Question ' + (currentQ + 1) + ' of ' + total;
+  document.getElementById('qbarFill').style.width = (currentQ / total * 100) + '%';
+
+  let html = `
+    <div class="question-card">
+      <div class="q-topic-tag">${t.icon} ${t.name}</div>
+      <div class="question-text">${q.q}</div>
+      <div class="options">
+  `;
+  q.opts.forEach((o, i) => {
+    html += `<button class="opt-btn" id="opt${i}" onclick="answer(${i})">
+      <span class="opt-letter">${LETTERS[i]}</span>
+      <span>${o}</span>
+    </button>`;
+  });
+  html += `</div>
+      <div class="feedback-box" id="feedback"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+        ${currentQ + 1 < total ? 'Next question &rarr;' : 'See my results'}
+      </button>
+    </div>`;
+
+  document.getElementById('questionArea').innerHTML = html;
+}
+
+function answer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = TOPICS[currentTopic].questions[currentQ];
+  const fb = document.getElementById('feedback');
+  const nb = document.getElementById('nextBtn');
+  const correct = idx === q.ans;
+  if (correct) score++;
+
+  q.opts.forEach((_, i) => {
+    const btn = document.getElementById('opt' + i);
+    btn.disabled = true;
+    if (i === q.ans) btn.classList.add(correct ? 'correct' : 'reveal');
+    else if (i === idx && !correct) btn.classList.add('wrong');
+  });
+
+  fb.className = 'feedback-box show ' + (correct ? 'correct' : 'wrong');
+  fb.innerHTML = '<strong>' + (correct ? 'Correct!' : 'Not quite.') + '</strong>' + q.fb;
+  nb.classList.add('show');
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= TOPICS[currentTopic].questions.length) showResult();
+  else renderQuestion();
+}
+
+function showResult() {
+  const total = TOPICS[currentTopic].questions.length;
+  const pct = Math.round(score / total * 100);
+  if (pct >= 60) completed.add(currentTopic);
+
+  let stars, msg, detail;
+  if (pct === 100) { stars = '⭐⭐⭐'; msg = 'Outstanding!'; detail = 'A perfect score! You know this topic inside out. Amazing work!'; }
+  else if (pct >= 80) { stars = '⭐⭐'; msg = 'Excellent work!'; detail = 'You know this topic really well. Have a look at any questions you missed and try again for a perfect score!'; }
+  else if (pct >= 60) { stars = '⭐'; msg = 'Good effort!'; detail = 'A solid result! Read the feedback carefully for any questions you found tricky, then give it another go.'; }
+  else { stars = ''; msg = 'Keep going!'; detail = "Don't worry — that's exactly what revision is for! Read the feedback carefully and try again. You've got this!"; }
+
+  document.getElementById('resultStars').textContent = stars;
+  document.getElementById('resultMsg').textContent = msg;
+  document.getElementById('resultPct').textContent = pct + '%';
+  document.getElementById('resultFraction').textContent = score + ' out of ' + total + ' correct';
+  document.getElementById('correctVal').textContent = score;
+  document.getElementById('wrongVal').textContent = total - score;
+  document.getElementById('resultDetail').textContent = detail;
+
+  show('resultScreen');
+}
+
+function show(id) {
+  ['homeScreen', 'quizScreen', 'resultScreen'].forEach(s => {
+    document.getElementById(s).classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
+}
+
+buildTopicGrid();
+updateOverall();
+</script>
+</body>
+</html>
